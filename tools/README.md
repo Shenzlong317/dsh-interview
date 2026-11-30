@@ -56,9 +56,29 @@ node tools/mineru-bridge.mjs
 
 ### 已验证
 
-- 用插件自带官方脚本 `scripts/smoke-mineru-local.mjs`（只发一份合成 PDF，不涉及你的文件）打桥：
-  `{"status":"passed","version":"4.2.3","tier":"basic","elapsedMs":1092,"completeness":"complete","blockCount":3}`
-- 独立复跑一次真实推理：GPU 解析 11.7s，zip 内 `markdown.md` 与源文本逐字一致（`42 kg`、`- 7` 均保留），zip 声明字节数与实际下载一致。
+**1）插件自带的契约验收（合成 PDF，不涉及真实文件）**
+
+```json
+{"status":"passed","version":"4.2.3","tier":"basic","elapsedMs":1092,"completeness":"complete","blockCount":3}
+```
+
+**2）独立复跑真实推理**：GPU 解析 11.7s，zip 内 `markdown.md` 与源文本逐字一致（`42 kg`、`- 7` 均保留），zip 声明字节数与实际下载字节数一致。
+
+**3）真实 PDF 全链路（2026-12-01，插件导入 → 桥 → 服务）**
+
+mineru-api 控制台可见请求来自 **8010 桥**，证明不是绕开桥直连：
+
+| 观测点 | 结果 |
+|---|---|
+| 任务轮询 | `GET /v1/tasks/job_...` 200（桥 → 服务） |
+| 版面推理 | `page_count=1`、`window_size=64 → Hybrid window 512`、`Layout Predict 100%` |
+| 多模态与 OCR | `VLM Predict 100%`、`OCR-det 100%`，11 个窗口全部完成 |
+| 结果回传 | `GET /v1/files/file-.../content 200 OK`（适配器取 zip 里的 `middle_json`） |
+| 入库元数据 | `provider=mineru-local`、`processorVersion=4.2.3`、`completeness=complete` |
+
+日志里两类报错无害，可忽略：
+- `Qwen2VLConfig got 'key=rope_scaling'…` / `Unrecognized keys: 'rope_parameters'` —— transformers 模型配置字段告警；
+- `[TM][ERROR] turbojpeg … status 6` + `Warm-up … failed` —— JPEG 解码加速预热失败，只少了优化路径，解析仍完整完成。
 
 ### 边界
 
