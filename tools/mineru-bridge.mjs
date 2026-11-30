@@ -254,6 +254,15 @@ const server = http.createServer((req, res) => {
   })
 })
 
+server.on('error', (error) => {
+  if (error?.code === 'EADDRINUSE') {
+    process.stdout.write(`[mineru-bridge] ${SELF} is already in use; another bridge is probably running\n`)
+    process.exit(0)
+  }
+  process.stderr.write(`[mineru-bridge] server error: ${error?.message ?? error}\n`)
+  process.exit(1)
+})
+
 server.listen(PORT, HOST, () => {
   process.stdout.write(`[mineru-bridge] listening on ${SELF} -> upstream ${UPSTREAM}\n`)
 })

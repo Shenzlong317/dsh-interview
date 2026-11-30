@@ -19,10 +19,26 @@
 
 ### 启动
 
+**日常不需要手动启动**——已配置登录自启（见下节）。需要手动拉起或排查时：
+
 ```powershell
 cd D:\AIcode\deepseek_harness\dsh-interview
 node tools/mineru-bridge.mjs
 ```
+
+### 开机自启（已配置）
+
+```
+%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\mineru-bridge.vbs
+        └─ 隐藏窗口调用 tools\mineru-bridge.cmd
+               └─ node tools\mineru-bridge.mjs >> tools\mineru-bridge.log
+```
+
+- **登录 Windows 时自动拉起**，不弹窗、不需要开控制台；关掉 DSH 不影响它，只有注销 / 重启后才需要重新拉起（登录时会自动完成）。
+- **幂等**：端口已被占用时直接退出、不报错，所以重复启动（例如自启 + 手动再跑一次）不会互相打架。
+- **看日志**：`tools/mineru-bridge.log`。
+- **停掉**：任务管理器结束那个 `node.exe`（命令行含 `mineru-bridge.mjs`），或直接注销。
+- **取消自启**：删除 Startup 目录里的 `mineru-bridge.vbs` 即可，其余文件可保留。
 
 | 环境变量 | 默认值 | 说明 |
 |---|---|---|
