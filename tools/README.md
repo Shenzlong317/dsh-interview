@@ -158,3 +158,29 @@ node tools\embed-status.mjs <baseId>
 ```
 
 `GET /knowledge/stats` 的 `embedded` 字段只要有一篇嵌过就是 `true`，验收时要看这个脚本的逐篇行。
+
+## rerank-sweep.mjs / retrieval-sweep.mjs / corpus-composition.mjs（检索侧体检）
+
+```powershell
+node tools\rerank-sweep.mjs        # 13 道题（10 换说法 + 3 原题面）：命中、MRR、结构块占比、耗时
+node tools\retrieval-sweep.mjs     # topK / threshold / mmr 扫描（会临时改 mmrDiversity，跑完自动还原）
+node tools\corpus-composition.mjs <baseId>   # 语料成分：答案块 vs 清单/笔记/地图/总览各占多少字符
+```
+
+`rerank-sweep` 开场会把 `searchMode` 置回 `hybrid`，所以它同时是"换完配置后的冒烟脚本"。
+
+**2026-12-12 结论**（详见《建库规范》4.3）：top-k 6 + 不重排 = 13/13、MRR 0.878、0.36s；开本地重排 = 13/13、MRR 0.942、8.8s。命中率不变，只改窗口内顺序，故默认不开重排。
+
+### 已知坑：本地重排 + 本地嵌入同时启用曾把嵌入 worker 卡死
+
+现象：写入 `rerankModel=local:Xenova/bge-reranker-base` 后，所有向量检索 500 报错
+
+```
+local embedding model failed to load (local embedding process timed out)
+```
+
+- 模型文件完好（`model_quantized.onnx` 585 MB）、`probe-embedding-dimensions` 仍返回 1024、重排 `self-test` healthy
+- `runtimeState=error` 粘住，`knowledge_search` 与 HTTP `mode=vector|hybrid` 都直接失败；纯 `mode=lexical` 仍可用
+- 该文案只可能来自 `index.js:869` 的 30 分钟请求计时器 → worker 被判定超时后不再重建；**只能重启 DSH 恢复**（重启后立即恢复正常，重排 A/B 也是重启后跑通的）
+
+因此别在长会话中途切重排开关；确实要切，切完先跑 `rerank-sweep.mjs` 冒烟。若已经卡死，临时把 `searchMode` 设为 `lexical` 可让检索继续可用（代价：结构块重新混进来、约 5s/次）。
