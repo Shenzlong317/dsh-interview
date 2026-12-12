@@ -114,3 +114,47 @@ pwsh -File tools\apply-knowledge-chunk-patch.ps1   # 可重复执行，已打过
 打完**必须重启 DSH**（插件模块在启动时加载），再对文档重建索引（选 `rechunk` 即可，复用已解析文本）。
 
 **风险**：插件升级会覆盖此补丁，升级后重跑本脚本；脚本会校验锚点行，代码结构变了会报错而不是乱改。脚本每次修改前自动备份为 `index.js.bak-<时间戳>`。
+
+---
+
+## recall-ab.mjs（召回验收）
+
+**作用**：跑 10 道"换说法"题（不含文档原词），对每道题声明的期望块（`doc 短 id + chunk idx`）判定是否命中、命中排名，输出 `hit@K` 与 `MRR`，用于关键词 vs 混合检索的 A/B。
+
+```powershell
+node tools\recall-ab.mjs lexical 8   # 只开 BM25
+node tools\recall-ab.mjs hybrid 8    # 当前配置（混合）
+```
+
+判据是"期望块是否进 top-K、排第几"，不依赖模型主观判断；题目与期望块写在脚本头部 `CASES` 里，改题直接改数组。
+
+**2026-12-12 实测**：`lexical` hit@8 = 8/10、MRR 0.500；`hybrid`（Qwen3-Embedding-0.6B，RRF 向量权重 2）= 10/10、MRR 0.842。
+
+## reindex-doc-quiet.mjs（单篇重建索引）
+
+按 `mode` 重修一篇文档并打印进度：`rechunk` 复用已解析文本、只重切块+重嵌入（换嵌入模型或改分块参数后用这个），`reparse` 连解析一起重跑。
+
+```powershell
+node tools\reindex-doc-quiet.mjs <documentId> rechunk
+```
+
+> 坑：`POST /knowledge/bases/<id>/reindex` 走的是缓存复用路径，**不会**补算向量；换嵌入模型后必须按文档 `rechunk`，否则 `stats` 会显示 `embedded: true` 但块上 `embedding` 仍为空（`embed-status.mjs` 可逐篇核对）。
+
+## chunk-stats.mjs / chunk-overview.mjs（分块体检）
+
+```powershell
+node tools\chunk-stats.mjs <baseId>        # 块长分位、超 512/700/1000 字的块数
+node tools\chunk-overview.mjs <baseId>     # 每块的 heading 尾巴、开头 90 字、含哪几节标记
+```
+
+直接读 `~/.dsh/storages/knowledge-chunks.sqlite`（只读），不走 HTTP。
+
+## embed-status.mjs（向量覆盖核对）
+
+按文档列出块数 / 已嵌入块数 / 嵌入模型标识：
+
+```powershell
+node tools\embed-status.mjs <baseId>
+```
+
+`GET /knowledge/stats` 的 `embedded` 字段只要有一篇嵌过就是 `true`，验收时要看这个脚本的逐篇行。
