@@ -193,7 +193,7 @@ public void onPeriodicEmit(WatermarkOutput output) {
 
 - **上游基础**：11-01 Flink核心原理与高频面试（已建，四大基石里的 Time 与 Window 在此展开）
 - **上游基础**：11-02 Flink常见的部署模式深入剖析（已建）
-- **下游深入**：11-04 Flink 状态管理与 StateBackend（待建）
-- **被追问延伸**：11-05 Flink Checkpoint 机制与 Exactly-Once（待建）
-- **被追问延伸**：11-06 Flink 窗口与迟到数据处理（待建）
-- **被追问延伸**：11-07 Flink 反压与生产调优（待建）
+- **下游深入**：11-04 Flink四大特性之窗口特性深入理解（已建，Watermark 与 allowedLateness 在窗口侧落地）
+- **被追问延伸**：Flink 状态管理与 StateBackend（待建）
+- **被追问延伸**：Flink Checkpoint 机制与 Exactly-Once（待建）
+- **被追问延伸**：Flink 反压与生产调优（待建）
