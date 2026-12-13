@@ -143,7 +143,7 @@ Per-Job 只有 yarn 支持、在 Flink 1.15 中已被弃用可能后续删除，
 ## 🔗 关联文档
 
 - **上游基础**：11-01 Flink核心原理与高频面试（已建，看运行时四组件与 on YARN 提交流程）
-- **下游深入**：11-03 Flink 时间语义与 Watermark（待建）
+- **下游深入**：11-03 Flink四大特性之时间特性深入理解（已建，时间语义 / 乱序 / Watermark）
 - **下游深入**：11-04 Flink 状态管理与 StateBackend（待建）
 - **被追问延伸**：11-05 Flink Checkpoint 机制与 Exactly-Once（待建）
 - **被追问延伸**：11-06 Flink 窗口与迟到数据处理（待建）
