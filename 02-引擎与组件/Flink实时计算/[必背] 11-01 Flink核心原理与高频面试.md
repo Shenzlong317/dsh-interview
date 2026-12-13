@@ -377,8 +377,9 @@ Stream 在算子间传输数据分两种模式：**one-to-one（forwarding）** 
 ## 🔗 关联文档
 
 - **上游基础**：11-00 Flink 库概览与知识地图（待建）
-- **上游基础**：11-02 Flink 时间语义与 Watermark（待建）
-- **下游深入**：11-03 Flink 状态管理与 StateBackend（待建）
-- **下游深入**：11-04 Flink Checkpoint 机制与 Exactly-Once（待建）
-- **被追问延伸**：11-05 Flink 窗口与迟到数据处理（待建）
-- **被追问延伸**：11-06 Flink 反压与生产调优（待建）
+- **下游深入**：11-02 Flink常见的部署模式深入剖析（已建，接第 6 节提交流程往下追）
+- **下游深入**：11-03 Flink 时间语义与 Watermark（待建）
+- **下游深入**：11-04 Flink 状态管理与 StateBackend（待建）
+- **被追问延伸**：11-05 Flink Checkpoint 机制与 Exactly-Once（待建）
+- **被追问延伸**：11-06 Flink 窗口与迟到数据处理（待建）
+- **被追问延伸**：11-07 Flink 反压与生产调优（待建）
